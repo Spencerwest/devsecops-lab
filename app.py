@@ -1,0 +1,44 @@
+"""INTENTIONALLY VULNERABLE Flask app for security-scanning practice. Do not deploy."""
+import os
+import sqlite3
+import subprocess
+
+from flask import Flask, request
+
+app = Flask(__name__)
+
+# Hardcoded secrets (FAKE example values, intentionally insecure)
+AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"
+AWS_SECRET_ACCESS_KEY = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+password = "SuperSecret123!"
+app.secret_key = "SuperSecret123!"
+
+
+def get_db():
+    return sqlite3.connect("users.db")
+
+
+@app.route("/login", methods=["POST"])
+def login():
+    username = request.form.get("username", "")
+    pw = request.form.get("password", "")
+    conn = get_db()
+    cur = conn.cursor()
+    # SQL injection: user input concatenated/formatted into the query
+    query = "SELECT * FROM users WHERE username = '%s' AND password = '%s'" % (username, pw)
+    cur.execute(query)
+    user = cur.fetchone()
+    return "Welcome" if user else ("Invalid", 401)
+
+
+@app.route("/ping")
+def ping():
+    host = request.args.get("host", "127.0.0.1")
+    # Command injection: unsanitised input passed to a shell
+    os.system("ping -c 1 " + host)
+    subprocess.call("nslookup " + host, shell=True)
+    return "done"
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
