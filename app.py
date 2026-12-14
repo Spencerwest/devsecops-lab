@@ -26,9 +26,9 @@ def login():
     pw = request.form.get("password", "")
     conn = get_db()
     cur = conn.cursor()
-    # SQL injection: user input concatenated/formatted into the query
-    query = "SELECT * FROM users WHERE username = '%s' AND password = '%s'" % (username, pw)
-    cur.execute(query)
+        # Parameterized query: values are bound by the driver, never parsed as SQL
+    query = "SELECT * FROM users WHERE username = ? AND password = ?"
+    cur.execute(query, (username, pw))
     user = cur.fetchone()
     return "Welcome" if user else ("Invalid", 401)
 
