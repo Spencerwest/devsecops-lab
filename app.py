@@ -11,6 +11,8 @@ app = Flask(__name__)
 AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"
 AWS_SECRET_ACCESS_KEY = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
 password = "SuperSecret123!"
+# Fake generic API key so secret scanners have something to catch (not a real credential)
+internal_api_key = "kR7mQ2xP9vL4nT8wZ3bY6cF1hJ5dS0aG7eU2iO4p"
 app.secret_key = "SuperSecret123!"
 
 
