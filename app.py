@@ -1,5 +1,6 @@
 """INTENTIONALLY VULNERABLE Flask app for security-scanning practice. Do not deploy."""
-import os
+import re
+HOST_RE = re.compile(r"^[A-Za-z0-9.-]{1,253}$")
 import sqlite3
 import subprocess
 
@@ -36,9 +37,11 @@ def login():
 @app.route("/ping")
 def ping():
     host = request.args.get("host", "127.0.0.1")
-    # Command injection: unsanitised input passed to a shell
-    os.system("ping -c 1 " + host)
-    subprocess.call("nslookup " + host, shell=True)
+    # Allowlist validation, then run without a shell (args as a list)
+    if not HOST_RE.match(host) or host.startswith("-"):
+        return ("Invalid host", 400)
+    subprocess.run(["ping", "-c", "1", host], check=False, timeout=5)
+    subprocess.run(["nslookup", host], check=False, timeout=5)
     return "done"
 
 
